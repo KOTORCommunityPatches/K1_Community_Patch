@@ -8,7 +8,10 @@
 	instead of GetCreatureTalentBest(..., 20), causing party members and bosses to
 	randomly use lower-tier melee/ranged feats (e.g. Flurry or Improved Flurry)
 	even after learning Master-tier feats. Changed to GetCreatureTalentBest(..., 20)
-	to match GN_GetSeriesMeleeFeat. This is in service of recompiling k_ai_master.
+	to match GN_GetSeriesMeleeFeat. Also fixed the invalid ranged feat talent
+	category (0x1181 -> 0x1111) in GN_GetSeriesRangedFeat so creatures on
+	Default Attack / Ranged AI actually use ranged feats. This is in service of
+	recompiling k_ai_master.
 	
 	Issue #842:
 	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/842
@@ -1312,7 +1315,7 @@ int GN_GetSeriesMeleeFeat()
 }
 int GN_GetSeriesRangedFeat()
 {
-    talent tUse = GetCreatureTalentBest(0x1181, 20);
+    talent tUse = GetCreatureTalentBest(0x1111, 20);
     if(GetIsTalentValid(tUse) && GetCreatureHasTalent(tUse))
     {
         int nID = GetIdFromTalent(tUse);

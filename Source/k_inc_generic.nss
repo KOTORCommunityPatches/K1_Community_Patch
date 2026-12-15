@@ -11,10 +11,14 @@
 	k_ai_master, even though that script itself isn't actually touched, just
 	recompiled with this edited include.
 	
+	Updated 2026-12-15 to fix the invalid ranged feat talent category
+	(0x1181 -> 0x1111) and validity check (tUse -> tFeat) in
+	GN_CheckDroidUtilityUsage.
+	
 	Issue #487: 
 	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/487
 	
-	DP 2021-11-25																*/
+	DP 2021-11-25 / FTD516 2026-12-15											*/
 //////////////////////////////////////////////////////////////////////////////////
 
 
@@ -1821,8 +1825,8 @@ talent GN_CheckDroidUtilityUsage(object oTarget, talent tUse)
 	}
 	if(bSwitch == TRUE)
 	{
-		talent tFeat = GetCreatureTalentBest(0x1181, 20);
-		if(GetIsTalentValid(tUse) && GetCreatureHasTalent(tUse))
+		talent tFeat = GetCreatureTalentBest(0x1111, 20);
+		if(GetIsTalentValid(tFeat) && GetCreatureHasTalent(tFeat))
 		{
 			return tFeat;
 		}
