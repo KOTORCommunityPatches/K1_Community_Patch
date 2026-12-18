@@ -25,6 +25,10 @@
 	Updated 2023-12-14 to push out the quest related elements until after the
 	subsequent DLG with the party members fires.
 	
+	Updated 2026-12-16 to restore vanilla's 14.0s unfolding pause (starting the
+	map animation immediately and removing NoClicksFor) now that plc_starmap.mdl
+	reset keys and CP_StarMapRespawnClean prevent stuck VFX.
+	
 	See also k_pkas_starmap, k_pkas_starcut.
 	
 	Issue #123: 
@@ -36,24 +40,18 @@
 	Issue #756: 
 	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/756
 	
-	DP 2019-05-13 / DP 2019-05-19 / DP 2023-12-13 / DP 2023-12-14				*/
+	DP 2019-05-13 / DP 2019-05-19 / DP 2023-12-13 / DP 2023-12-14 / FTD516 2026-12-16 */
 //////////////////////////////////////////////////////////////////////////////////
 
 #include "cp_inc_k1"
 
 void main() {
 	
-	object oPC = GetFirstPC();
 	object oStarMap = GetObjectByTag("kas25_starmap", 0);
-	int nAnim = GetGlobalNumber("K_STAR_MAP");
-	float fAnim = CP_StarMapAnimLength(nAnim);
-	float fDelay = fAnim + 25.0; // Allow full anim to run to deactivation to prevent it glitching out.
 	
-	UT_ActionPauseConversation(fDelay);
-	
-	NoClicksFor(fDelay);
+	UT_ActionPauseConversation(14.0);
 	
 	SetGlobalBoolean("kas_ComputerDown", TRUE);
 	
-	DelayCommand(1.0, AssignCommand(oStarMap, CP_StarMapPlayAnim()));
+	AssignCommand(oStarMap, CP_StarMapPlayAnim());
 }
