@@ -519,7 +519,6 @@ void CP_EquipFirstWeapon(object oCreature, int bInstant = FALSE) {
 			case BASE_ITEM_REPEATING_BLASTER:
 			case BASE_ITEM_SONIC_PISTOL:
 			case BASE_ITEM_SONIC_RIFLE:
-			case BASE_ITEM_SONIC_PISTOL:
 				oEquip = oItem;
 				oItem = OBJECT_INVALID;
 				break;
@@ -961,16 +960,39 @@ void CP_StarMapSetState() {
 	to match the anim lengths and adds a custom deactivation anim for use with the
 	final map anim (animloop 6), added in an edited version of the star map model.
 	
-	DP 2023-12-13																*/
+	Updated 2026-12-16 to add CP_StarMapRespawnClean() safety net after the
+	closing animation completes, destroying and respawning a clean closed Star Map
+	(with SW_PLOT_HAS_TALKED_TO set TRUE) so no VFX can linger even when player
+	control is returned before the hologram finishes.
+	
+	Updated 2026-12-22 to track whether the Star Map is currently open/animating
+	via LocalBoolean 1 so OnUsed scripts (e.g. k_pkas_starmap) do not display the
+	"sealed and cannot be opened" barkstring while the map is still open.
+	
+	DP 2023-12-13 / FTD516 2026-12-16 / FTD516 2026-12-22						*/
 //////////////////////////////////////////////////////////////////////////////////
+void CP_StarMapRespawnClean(object oStarMap, string sResRef, location lLoc) {
+	if (GetIsObjectValid(oStarMap)) {
+		DestroyObject(oStarMap, 0.0, TRUE);
+		object oNew = CreateObject(OBJECT_TYPE_PLACEABLE, sResRef, lLoc);
+		if (GetIsObjectValid(oNew)) {
+			SetLocalBoolean(oNew, SW_PLOT_HAS_TALKED_TO, TRUE);
+		}
+	}
+}
+
 void CP_StarMapPlayAnim() {
 	int nStar = GetGlobalNumber("K_STAR_MAP");
 	int nTalk = GetLocalBoolean(OBJECT_SELF, SW_PLOT_HAS_TALKED_TO);
 	float fAnim = CP_StarMapAnimLength(nStar);
 	float fDelay = 13.1 + fAnim; // Account for activation animation, since placeable loop anims don't stack like creature anims.
+	object oArea = GetArea(OBJECT_SELF);
+	string sResRef = GetStringLowerCase(GetTag(OBJECT_SELF));
+	location lLoc = GetLocation(OBJECT_SELF);
 	
 	if (!nTalk)
 		{
+			SetLocalBoolean(OBJECT_SELF, 1, TRUE);
 			PlaySound("pl_starmap_open");
 			ActionPlayAnimation(ANIMATION_PLACEABLE_ACTIVATE);
 			ActionPlayAnimation(UT_StarMap3GetLoopAnim(nStar));
@@ -989,6 +1011,9 @@ void CP_StarMapPlayAnim() {
 						// Force into an instant off state after the above has played once, since it's a loop not fire and forget.
 						DelayCommand(fDelay + 10.35, PlayAnimation(ANIMATION_PLACEABLE_CLOSE));
 					}
+			
+			DelayCommand(fDelay + 10.5, SetLocalBoolean(OBJECT_SELF, 1, FALSE));
+			AssignCommand(oArea, DelayCommand(fDelay + 11.0, CP_StarMapRespawnClean(OBJECT_SELF, sResRef, lLoc)));
 			
 			DelayCommand(0.1, CP_StarMapSetState());
 		}

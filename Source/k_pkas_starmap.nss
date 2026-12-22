@@ -11,6 +11,10 @@
 	animation and the hologram has been flagged as deactivated (which will be the
 	case when proceeding through the sequence normally).
 	
+	Updated 2026-12-22 to suppress the "sealed and cannot be opened" barkstring
+	while the Star Map is still open/animating (LocalBoolean 1 set by
+	CP_StarMapPlayAnim), only showing it once the map has finished closing.
+	
 	See also k_pkas_openmap.
 	
 	Issue #123: 
@@ -19,7 +23,7 @@
 	Issue #756: 
 	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/756
 	
-	DP 2023-12-13																*/
+	DP 2023-12-13 / FTD516 2026-12-22											*/
 //////////////////////////////////////////////////////////////////////////////////
 
 #include "cp_inc_k1"
@@ -28,10 +32,17 @@ void main() {
 	
 	object oPC = GetFirstPC();
 	
-	if (GetGlobalBoolean("kas_ComputerDown") &&  !UT_GetTalkedToBooleanFlag(OBJECT_SELF))
+	if (GetGlobalBoolean("kas_ComputerDown"))
 		{
-			CP_StarMapPlayAnim();
-			CreateItemOnObject("kas_starpad", oPC, 1);
+			if (!UT_GetTalkedToBooleanFlag(OBJECT_SELF))
+				{
+					CP_StarMapPlayAnim();
+					CreateItemOnObject("kas_starpad", oPC, 1);
+				}
+				else if (!GetLocalBoolean(OBJECT_SELF, 1))
+					{
+						ActionStartConversation(oPC, "", 0, 0, TRUE);
+					}
 		}
 		else
 			{

@@ -14,6 +14,10 @@
 	utilise all three static cameras, one formerly unused, to showcase the anim
 	from different angles (in conjunction with some GIT tweaks to their framing).
 	
+	Updated 2026-12-16 to restore an interactive 14.5s unfolding pause (starting
+	the map animation immediately and removing NoClicksFor) now that
+	plc_starmap.mdl reset keys and CP_StarMapRespawnClean prevent stuck VFX.
+	
 	See also k_pman_starmap01.
 	
 	Issue #734: 
@@ -22,7 +26,7 @@
 	Issue #756: 
 	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/756
 
-	DP 2023-12-13																*/
+	DP 2023-12-13 / FTD516 2026-12-16											*/
 //////////////////////////////////////////////////////////////////////////////////
 
 #include "cp_inc_k1"
@@ -30,19 +34,8 @@
 void main() {
 	
 	object oStarMap = GetObjectByTag("man28_starmap", 0);
-	int nStar = GetGlobalNumber("K_STAR_MAP");
-	float fAnim = CP_StarMapAnimLength(nStar);
-	float fDelay = fAnim + 25.0; // Allow full anim to run to deactivation to prevent it glitching out.
 	
-	UT_ActionPauseConversation(fDelay);
+	UT_ActionPauseConversation(14.5);
 	
-	NoClicksFor(fDelay);
-	
-	if (nStar > 30)
-		{
-			DelayCommand(fDelay * 0.33, SetDialogPlaceableCamera(4));
-			DelayCommand(fDelay * 0.5, SetDialogPlaceableCamera(6));
-		}
-	
-	DelayCommand(1.0, AssignCommand(oStarMap, CP_StarMapPlayAnim()));
+	AssignCommand(oStarMap, CP_StarMapPlayAnim());
 }

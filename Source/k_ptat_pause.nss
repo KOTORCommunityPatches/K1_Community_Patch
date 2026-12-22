@@ -14,6 +14,10 @@
 	Updated 2023-12-19 to have the pause span the full length of the animation,
 	bringing it into line with changes made to the map scenes on other planets.
 	
+	Updated 2026-12-16 to restore vanilla's unfolding-only pause (14.5s, 16.0s
+	total with k_ptat_starcut) and remove NoClicksFor now that plc_starmap.mdl
+	reset keys and CP_StarMapRespawnClean prevent stuck VFX.
+	
 	See also k_ptat_starcut.
 	
 	Issue #315: 
@@ -22,7 +26,7 @@
 	Issue #756: 
 	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/756
 	
-	DP 2023-12-13 / DP 2023-12-19												*/
+	DP 2023-12-13 / DP 2023-12-19 / FTD516 2026-12-16							*/
 //////////////////////////////////////////////////////////////////////////////////
 
 #include "cp_inc_k1"
@@ -30,15 +34,8 @@
 void main() {
 	
 	object oPC = GetFirstPC();
-	int nAnim = GetGlobalNumber("K_STAR_MAP") - 10; // Account for map number being incremented by CP_StarMapSetState().
-	float fAnim = CP_StarMapAnimLength(nAnim);
-	float fDelay = fAnim + 24.0; // Allow full anim to run to deactivation to prevent it glitching out.
 	
-	UT_ActionPauseConversation(fDelay);
-	
-	NoClicksFor(fDelay);
-	
-	DelayCommand(fDelay * 0.5, SetDialogPlaceableCamera(24));
+	UT_ActionPauseConversation(14.5);
 	
 	CreateItemOnObject("tat_starpad", oPC, 1);
 }
