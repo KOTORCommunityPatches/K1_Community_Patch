@@ -68,6 +68,15 @@ void main() {
 			DelayCommand(1.0, SpawnGriff(oPC));
 		}
 
+	if (GetGriffGreetaGlobal())
+		{
+			object oLeftoverGriff = GetObjectByTag("tat17_griff_02", 0);
+			if (GetIsObjectValid(oLeftoverGriff))
+				{
+					DestroyObject(oLeftoverGriff, 0.0, TRUE);
+				}
+		}
+
 	if (IsObjectPartyMember(oEntering))
 		{
 			if (GetGlobalBoolean("tat_TuskenSuit"))
