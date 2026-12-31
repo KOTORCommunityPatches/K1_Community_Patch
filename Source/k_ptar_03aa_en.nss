@@ -10,10 +10,18 @@
 	
 	See also k_ptar_vuldoor and k_ptar_bekalert.
 	
+	Updated 2026-12-31 to wrap TAR_CleanupDeadObjects(OBJECT_SELF) in a
+	!GetLoadFromSaveGame() check so flagged scene NPCs (such as Enforcer
+	Canderous after the Lower City intro cutscene) are not destroyed if the
+	player saves and reloads before talking to them.
+	
 	Issue #203: 
 	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/203
 	
-	DP 2019-08-13                                                             */
+	Issue #815: 
+	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/815
+	
+	DP 2019-08-13 / FTD516 2026-12-31                                         */
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "k_inc_tar"
@@ -24,7 +32,10 @@ void main() {
 	object oJavyDoor = GetObjectByTag("tar03_javydoor", 0);
 	object oVulkDoor = GetObjectByTag("tar03_blkdoor", 0);
 	
-	TAR_CleanupDeadObjects(OBJECT_SELF);
+	if (!GetLoadFromSaveGame())
+		{
+			TAR_CleanupDeadObjects(OBJECT_SELF);
+		}
 	
 	AssignCommand(oBekDoor, ActionCloseDoor(oBekDoor));
 	AssignCommand(oJavyDoor, ActionCloseDoor(oJavyDoor));
