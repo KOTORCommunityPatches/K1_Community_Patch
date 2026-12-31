@@ -15,7 +15,11 @@
 	Issue #265: 
 	https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/265
 	
-	DP 2023-12-20																*/
+	Updated 2026-12-31 to also destroy any leftover Griff NPC (tat17_griff_01)
+	if the player left the Czerka Office before Griff finished walking out after
+	receiving the tach gland (Mis_MissionTalk >= 14).
+	
+	DP 2023-12-20 / FTD516 2026-12-31											*/
 //////////////////////////////////////////////////////////////////////////////////
 
 #include "k_inc_tat"
@@ -35,8 +39,18 @@ void main() {
 			DelayCommand(1.0, AssignCommand(oGriff, ActionStartConversation(GetFirstPC(), "", FALSE, CONVERSATION_TYPE_CINEMATIC, TRUE)));
 		}
 	
-	if (GetGlobalNumber("Mis_MissionTalk") == 14 && !GetGlobalBoolean("Tat_Greet_Griff"))
+	if (GetGlobalNumber("Mis_MissionTalk") >= 14)
 		{
-			SetGlobalBoolean("Tat_Greet_Griff", TRUE);
+			object oGriff = GetObjectByTag("tat17_griff_01", 0);
+			
+			if (GetIsObjectValid(oGriff))
+				{
+					DestroyObject(oGriff, 0.0, TRUE);
+				}
+			
+			if (!GetGlobalBoolean("Tat_Greet_Griff"))
+				{
+					SetGlobalBoolean("Tat_Greet_Griff", TRUE);
+				}
 		}
 }
